@@ -1,15 +1,30 @@
 # Library Management System
 
-A Spring Boot library management app built with Spring MVC, Thymeleaf, Spring Security, Spring Data JPA, MySQL, and Lombok.
+A full-stack library management application built with Spring Boot, Thymeleaf, Spring Security, Spring Data JPA, MySQL, and Lombok.
+
+## Features
+
+- Role-based login with admin and user access
+- Book management with add, edit, delete, and detail pages
+- Author management
+- Issue and return workflow for books
+- Borrowing history
+- Dashboard views
+- Form validation and error handling
+- Seeded default users on first startup
 
 ## Tech Stack
 
 - Java 17 source compatibility
-- Java 25 runtime supported
+- Java 25 runtime support
 - Spring Boot 3.2.3
-- Maven
-- MySQL 8
+- Spring MVC
+- Spring Security
+- Spring Data JPA
 - Thymeleaf
+- MySQL 8
+- Maven
+- Lombok 1.18.44
 
 ## Project Structure
 
@@ -29,24 +44,26 @@ lms/
 |   |-- db-setup.sql
 |   |-- static/
 |   `-- templates/
-`-- pom.xml
+|-- .gitignore
+|-- pom.xml
+`-- README.md
 ```
 
 ## Prerequisites
 
 - Java 25 installed
-- Maven 3.9+
+- Maven 3.9 or later
 - MySQL 8 running locally
 
 ## Database Setup
 
-Create the database in MySQL:
+Create the database:
 
 ```sql
 CREATE DATABASE library_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-The app is currently configured with:
+Current datasource settings in `src/main/resources/application.properties`:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/library_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
@@ -54,57 +71,67 @@ spring.datasource.username=root
 spring.datasource.password=ROOT
 ```
 
-These values are in `src/main/resources/application.properties`.
+## Run the Application
 
-## Run the App
-
-From the project root:
+From the project folder:
 
 ```powershell
 cd c:\Users\ADMIN\Downloads\lms-project\lms
 C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd spring-boot:run
 ```
 
-If `mvn` is already available in your terminal, this also works:
+If Maven is already available in your terminal:
 
 ```powershell
 mvn spring-boot:run
 ```
 
-Open:
+Open the app in your browser:
 
 ```text
 http://localhost:8080/login
 ```
 
-## Default Login
+## Default Login Accounts
 
 - Admin: `admin` / `admin123`
 - User: `user1` / `user123`
 
-These users are created automatically on startup by `DataInitializer`.
+These accounts are created automatically by `DataInitializer` on first startup.
 
-## Build a Jar
+## Build the Jar
 
 ```powershell
 C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd clean package
 java -jar target\lms-1.0.0.jar
 ```
 
-## Notes
+## Run on Another Port
 
-- The project now uses Lombok `1.18.44` so it can run correctly on Java 25.
-- If port `8080` is already in use, stop the old process or run on another port:
+If port `8080` is already in use:
 
 ```powershell
 C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"
 ```
 
-- Hibernate may print a warning about `MySQL8Dialect`; the app still runs.
+Then open:
+
+```text
+http://localhost:8081/login
+```
 
 ## Common Issues
 
-- `Access denied for user`: verify MySQL username, password, and grants.
-- `Unknown database 'library_db'`: create the database first.
-- `Port 8080 was already in use`: stop the existing process on 8080 or change the server port.
-- `mvn is not recognized`: use the full Maven path shown above or reopen the terminal after Maven installation.
+- `Access denied for user`
+  Check MySQL username, password, and privileges.
+- `Unknown database 'library_db'`
+  Create the database before starting the app.
+- `Port 8080 was already in use`
+  Stop the old process or run on another port.
+- `mvn is not recognized`
+  Use the full Maven path shown above or reopen the terminal after installing Maven.
+
+## Notes
+
+- The project runs successfully with Java 25 after updating Lombok to `1.18.44`.
+- Hibernate may show a warning about `MySQL8Dialect`; this does not stop the app from running.
