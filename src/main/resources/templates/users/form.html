@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${formTitle} + ' | Library MS'">User Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" th:text="${formTitle}">User Form</div>
+                <div class="text-muted" style="font-size:0.8rem;margin-top:2px;">User account settings</div>
+            </div>
+            <div class="topbar-actions">
+                <a th:href="@{/admin/users}" class="btn btn-outline btn-sm">← Back to Users</a>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card" style="max-width:600px;margin:0 auto;">
+                <div class="card-header">
+                    <h2>👤 <span th:text="${formTitle}">User Form</span></h2>
+                </div>
+                <div class="card-body">
+
+                    <form th:action="${formAction}" th:object="${userDto}" method="post" novalidate>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <!-- Username -->
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                Username <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   id="username"
+                                   th:field="*{username}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''"
+                                   placeholder="e.g. john_doe"
+                                   autofocus/>
+                            <div class="invalid-feedback" th:errors="*{username}"></div>
+                            <div class="text-muted" style="font-size:0.78rem;margin-top:4px;">
+                                3–50 characters. Letters, numbers, and underscores only.
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                Password
+                                <span class="required" th:unless="${userDto.id != null}">*</span>
+                                <span th:if="${userDto.id != null}"
+                                      style="font-size:0.75rem;font-weight:400;color:var(--text-muted);">
+                                    (leave blank to keep current)
+                                </span>
+                            </label>
+                            <input type="password"
+                                   id="password"
+                                   th:field="*{password}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+                                   placeholder="Min 6 characters"
+                                   autocomplete="new-password"/>
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+
+                        <!-- Roles -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                Roles <span class="required">*</span>
+                            </label>
+                            <div class="checkbox-group">
+                                <label th:each="role : ${roles}" class="checkbox-item">
+                                    <input type="checkbox"
+                                           name="roleIds"
+                                           th:value="${role.id}"
+                                           th:checked="${userDto.roleIds != null and userDto.roleIds.contains(role.id)}"/>
+                                    <span>
+                                        <span th:if="${role.name == 'ROLE_ADMIN'}" class="badge badge-admin"
+                                              th:text="${role.name.replace('ROLE_','')}"></span>
+                                        <span th:unless="${role.name == 'ROLE_ADMIN'}" class="badge badge-primary"
+                                              th:text="${role.name.replace('ROLE_','')}"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            <div class="text-muted" style="font-size:0.78rem;margin-top:6px;">
+                                Select at least one role. ADMIN users have full system access.
+                            </div>
+                        </div>
+
+                        <!-- Enabled toggle -->
+                        <div class="form-group">
+                            <label class="checkbox-item" style="font-size:0.9rem;">
+                                <input type="checkbox" th:field="*{enabled}" style="width:18px;height:18px;"/>
+                                <span style="font-weight:600;">Account Enabled</span>
+                            </label>
+                            <div class="text-muted" style="font-size:0.78rem;margin-top:4px;margin-left:26px;">
+                                Disabled users cannot log in to the system.
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;padding-top:16px;border-top:1px solid var(--border);">
+                            <a th:href="@{/admin/users}" class="btn btn-outline">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                💾 <span th:text="${userDto.id != null} ? 'Update User' : 'Create User'">Save</span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

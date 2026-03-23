@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' | LMS' : 'Library Management System'}">LMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR FRAGMENT
+     Usage: <div th:replace="~{fragments/layout :: sidebar}"></div>
+════════════════════════════════════════════════════════════ -->
+<nav th:fragment="sidebar" class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <span class="logo-icon">📚</span>
+        <h1>Library MS</h1>
+        <p>Management System</p>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav">
+
+        <!-- General (all authenticated) -->
+        <div class="nav-section-label">General</div>
+        <a th:href="@{/dashboard}" class="nav-link"
+           th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+            <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a th:href="@{/books}" class="nav-link"
+           th:classappend="${activePage == 'books'} ? 'active' : ''">
+            <span class="nav-icon">📖</span> Browse Books
+        </a>
+        <a th:href="@{/authors}" class="nav-link"
+           th:classappend="${activePage == 'authors'} ? 'active' : ''">
+            <span class="nav-icon">✍️</span> Authors
+        </a>
+
+        <!-- Issue/Return -->
+        <div class="nav-section-label">My Library</div>
+        <a th:href="@{/issues/issue-form}" class="nav-link"
+           th:classappend="${activePage == 'issue-form'} ? 'active' : ''">
+            <span class="nav-icon">📥</span> Borrow a Book
+        </a>
+        <a th:href="@{/issues}" class="nav-link"
+           th:classappend="${activePage == 'issues'} ? 'active' : ''">
+            <span class="nav-icon">📋</span> Issue History
+        </a>
+
+        <!-- Admin Section -->
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-label">Administration</div>
+            <a th:href="@{/admin/books/new}" class="nav-link"
+               th:classappend="${activePage == 'book-add'} ? 'active' : ''">
+                <span class="nav-icon">➕</span> Add Book
+            </a>
+            <a th:href="@{/admin/authors/new}" class="nav-link"
+               th:classappend="${activePage == 'author-add'} ? 'active' : ''">
+                <span class="nav-icon">🖊️</span> Add Author
+            </a>
+            <a th:href="@{/admin/users}" class="nav-link"
+               th:classappend="${activePage == 'users'} ? 'active' : ''">
+                <span class="nav-icon">👥</span> Users
+            </a>
+            <a th:href="@{/admin/users/new}" class="nav-link"
+               th:classappend="${activePage == 'user-add'} ? 'active' : ''">
+                <span class="nav-icon">➕</span> Add User
+            </a>
+        </div>
+
+    </nav>
+
+    <!-- Footer: current user + logout -->
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="avatar"
+                 th:text="${#authentication.name.substring(0,1).toUpperCase()}">A</div>
+            <div>
+                <div style="color:#fff;font-size:0.85rem;font-weight:600;"
+                     th:text="${#authentication.name}">Username</div>
+                <div sec:authorize="hasRole('ADMIN')" style="font-size:0.7rem;color:#c8a96e;">Admin</div>
+                <div sec:authorize="!hasRole('ADMIN')" style="font-size:0.7rem;">Member</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-outline btn-sm w-full"
+                    style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">
+                🚪 Logout
+            </button>
+        </form>
+    </div>
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     FLASH ALERTS FRAGMENT
+     Usage: <div th:replace="~{fragments/layout :: alerts}"></div>
+════════════════════════════════════════════════════════════ -->
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success">
+        ✅ <span th:text="${successMessage}">Success</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        ❌ <span th:text="${errorMessage}">Error</span>
+    </div>
+    <div th:if="${warningMessage}" class="alert alert-warning">
+        ⚠️ <span th:text="${warningMessage}">Warning</span>
+    </div>
+    <div th:if="${infoMessage}" class="alert alert-info">
+        ℹ️ <span th:text="${infoMessage}">Info</span>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE HEADER FRAGMENT
+     Usage: <div th:replace="~{fragments/layout :: pageHeader('Title','Subtitle')}"></div>
+════════════════════════════════════════════════════════════ -->
+<div th:fragment="pageHeader(title, subtitle)">
+    <div class="topbar">
+        <div>
+            <div class="topbar-title" th:text="${title}">Page Title</div>
+            <div class="text-muted" th:text="${subtitle}" style="font-size:0.8rem;margin-top:2px;" th:if="${subtitle}">Subtitle</div>
+        </div>
+        <div class="topbar-actions" th:replace="~{::topbar-actions}"></div>
+    </div>
+</div>
+
+</body>
+</html>

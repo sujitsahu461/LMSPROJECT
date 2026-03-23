@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${errorTitle != null ? errorTitle + ' | Library MS' : 'Error | Library MS'}">Error</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+            <div class="topbar-title" th:text="${errorTitle ?: 'Error'}">Error</div>
+        </div>
+
+        <div class="page-body">
+            <div style="max-width:560px;margin:60px auto;text-align:center;">
+
+                <div style="font-size:5rem;margin-bottom:20px;">⚠️</div>
+
+                <h1 style="font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:12px;"
+                    th:text="${errorTitle ?: 'Something went wrong'}">Error Title</h1>
+
+                <p style="color:var(--text-muted);margin-bottom:28px;line-height:1.6;"
+                   th:text="${errorMessage ?: 'An unexpected error occurred. Please try again.'}">
+                    Error message here.
+                </p>
+
+                <div style="display:flex;gap:12px;justify-content:center;">
+                    <a th:href="@{/dashboard}" class="btn btn-primary">🏠 Go to Dashboard</a>
+                    <button onclick="history.back()" class="btn btn-outline">← Go Back</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

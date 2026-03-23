@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${formTitle} + ' | Library MS'">Author Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" th:text="${formTitle}">Author Form</div>
+                <div class="text-muted" style="font-size:0.8rem;margin-top:2px;">Author information</div>
+            </div>
+            <div class="topbar-actions">
+                <a th:href="@{/authors}" class="btn btn-outline btn-sm">← Cancel</a>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card" style="max-width:600px;margin:0 auto;">
+                <div class="card-header">
+                    <h2>✍️ <span th:text="${formTitle}">Author Form</span></h2>
+                </div>
+                <div class="card-body">
+
+                    <form th:action="${formAction}" th:object="${author}" method="post" novalidate>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <!-- Name -->
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                Full Name <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   id="name"
+                                   th:field="*{name}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+                                   placeholder="e.g. George Orwell"
+                                   autofocus/>
+                            <div class="invalid-feedback" th:errors="*{name}"></div>
+                        </div>
+
+                        <!-- Bio -->
+                        <div class="form-group">
+                            <label for="bio" class="form-label">Biography</label>
+                            <textarea id="bio"
+                                      th:field="*{bio}"
+                                      class="form-control"
+                                      th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid' : ''"
+                                      placeholder="Short author biography (optional)…"
+                                      rows="5"></textarea>
+                            <div class="invalid-feedback" th:errors="*{bio}"></div>
+                            <div class="text-muted" style="font-size:0.78rem;margin-top:4px;">
+                                Max 500 characters.
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+                            <a th:href="@{/authors}" class="btn btn-outline">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                💾 <span th:text="${author.id != null} ? 'Update Author' : 'Save Author'">Save</span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

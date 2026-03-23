@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Borrow a Book | Library MS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">📥 Borrow a Book</div>
+                <div class="text-muted" style="font-size:0.8rem;margin-top:2px;">
+                    Select a book to borrow
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a th:href="@{/issues}" class="btn btn-outline btn-sm">📋 My History</a>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- No available books -->
+            <div th:if="${availableBooks.empty}" class="card">
+                <div class="empty-state" style="padding:64px 24px;">
+                    <div class="empty-icon">📵</div>
+                    <p style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:8px;">
+                        No Books Available Right Now
+                    </p>
+                    <p>All books are currently issued. Please check back later.</p>
+                    <a th:href="@{/books}" class="btn btn-primary" style="margin-top:16px;">📖 Browse Full Catalog</a>
+                </div>
+            </div>
+
+            <!-- Available books grid -->
+            <div th:unless="${availableBooks.empty}">
+
+                <!-- Info banner -->
+                <div class="alert alert-info" style="margin-bottom:20px;">
+                    ℹ️ Showing <strong th:text="${availableBooks.size()}">0</strong> available book(s).
+                    Books are loaned for 14 days.
+                </div>
+
+                <div class="books-grid">
+                    <div th:each="book : ${availableBooks}" class="book-card">
+
+                        <!-- Book header visual -->
+                        <div class="book-card-header">📘</div>
+
+                        <!-- Book info -->
+                        <div class="book-card-body">
+                            <div class="book-title" th:text="${book.title}">Title</div>
+                            <div class="book-author">
+                                <span>✍️</span>
+                                <span th:text="${book.author.name}">Author</span>
+                            </div>
+                            <div class="book-meta" style="margin-top:8px;">
+                                <span class="badge badge-info" th:text="${book.genre ?: 'General'}">Genre</span>
+                                <span class="badge badge-success"
+                                      th:text="${book.availableCopies} + ' copy(ies) left'">Available</span>
+                            </div>
+                            <!-- Availability bar -->
+                            <div class="avail-bar" style="margin-top:10px;">
+                                <div class="avail-fill"
+                                     th:classappend="${book.availableCopies * 100 / book.totalCopies < 30} ? 'low' : ''"
+                                     th:style="'width:' + ${book.totalCopies > 0 ? book.availableCopies * 100 / book.totalCopies : 0} + '%'">
+                                </div>
+                            </div>
+                            <div class="text-muted" style="font-size:0.75rem;margin-top:4px;">
+                                ISBN: <span th:text="${book.isbn}">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Issue button -->
+                        <div class="book-card-footer">
+                            <form th:action="@{/issues/issue}" method="post" style="width:100%;">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <input type="hidden" name="bookId" th:value="${book.id}"/>
+                                <button type="submit"
+                                        class="btn btn-primary w-full"
+                                        style="justify-content:center;"
+                                        onclick="return confirm('Borrow \'' + /*[[${book.title}]]*/ 'this book' + '\'?');">
+                                    📥 Borrow
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>
