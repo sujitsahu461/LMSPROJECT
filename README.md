@@ -1,216 +1,110 @@
-# 📚 Library Management System (LMS)
+# Library Management System
 
-A production-quality **Library Management System** built with **Spring Boot 3**, **Spring MVC**, **Thymeleaf**, **Spring Data JPA**, **MySQL**, **Lombok**, and **Spring Security**.
+A Spring Boot library management app built with Spring MVC, Thymeleaf, Spring Security, Spring Data JPA, MySQL, and Lombok.
 
----
+## Tech Stack
 
-## 🗂 Project Structure
+- Java 17 source compatibility
+- Java 25 runtime supported
+- Spring Boot 3.2.3
+- Maven
+- MySQL 8
+- Thymeleaf
 
-```
+## Project Structure
+
+```text
 lms/
-├── src/main/java/com/library/lms/
-│   ├── LibraryManagementApplication.java    ← Entry point
-│   ├── config/
-│   │   └── SecurityConfig.java              ← Spring Security setup
-│   ├── controller/
-│   │   ├── AuthController.java              ← Login + Dashboard
-│   │   ├── BookController.java              ← Book CRUD + pagination
-│   │   ├── AuthorController.java            ← Author CRUD
-│   │   ├── UserController.java              ← User management (admin)
-│   │   └── IssueController.java             ← Issue/Return operations
-│   ├── service/
-│   │   ├── BookService.java
-│   │   ├── AuthorService.java
-│   │   ├── UserService.java
-│   │   ├── IssueService.java
-│   │   ├── CustomUserDetailsService.java    ← Spring Security integration
-│   │   └── DataInitializer.java             ← Seeds roles + default users
-│   ├── repository/
-│   │   ├── BookRepository.java
-│   │   ├── AuthorRepository.java
-│   │   ├── UserRepository.java
-│   │   ├── RoleRepository.java
-│   │   └── IssueRecordRepository.java
-│   ├── entity/
-│   │   ├── Book.java
-│   │   ├── Author.java
-│   │   ├── User.java
-│   │   ├── Role.java
-│   │   └── IssueRecord.java
-│   ├── dto/
-│   │   ├── BookDto.java
-│   │   └── UserDto.java
-│   └── exception/
-│       ├── ResourceNotFoundException.java
-│       ├── DuplicateResourceException.java
-│       └── GlobalExceptionHandler.java
-├── src/main/resources/
-│   ├── application.properties
-│   ├── db-setup.sql
-│   ├── static/css/style.css
-│   └── templates/
-│       ├── auth/login.html
-│       ├── dashboard.html
-│       ├── books/{list,detail,form}.html
-│       ├── authors/{list,form}.html
-│       ├── users/{list,form}.html
-│       ├── issues/{issue-form,history}.html
-│       ├── fragments/layout.html
-│       ├── error.html
-│       └── error/error.html
-└── pom.xml
+|-- src/main/java/com/library/lms/
+|   |-- LibraryManagementApplication.java
+|   |-- config/
+|   |-- controller/
+|   |-- dto/
+|   |-- entity/
+|   |-- exception/
+|   |-- repository/
+|   `-- service/
+|-- src/main/resources/
+|   |-- application.properties
+|   |-- db-setup.sql
+|   |-- static/
+|   `-- templates/
+`-- pom.xml
 ```
 
----
+## Prerequisites
 
-## ⚙️ Prerequisites
+- Java 25 installed
+- Maven 3.9+
+- MySQL 8 running locally
 
-| Tool | Version |
-|------|---------|
-| Java | 17+ |
-| Maven | 3.8+ |
-| MySQL | 8.0+ |
+## Database Setup
 
----
-
-## 🚀 Quick Start
-
-### Step 1 — Create the MySQL database
-
-```bash
-mysql -u root -p
-```
+Create the database in MySQL:
 
 ```sql
 CREATE DATABASE library_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-EXIT;
 ```
 
-### Step 2 — Configure database credentials
-
-Edit `src/main/resources/application.properties`:
+The app is currently configured with:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/library_db?useSSL=false&serverTimezone=UTC
-spring.datasource.username=root        # ← your MySQL username
-spring.datasource.password=root        # ← your MySQL password
+spring.datasource.url=jdbc:mysql://localhost:3306/library_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=ROOT
 ```
 
-### Step 3 — Build and run
+These values are in `src/main/resources/application.properties`.
 
-```bash
-# From the project root (where pom.xml is located):
-mvn clean install
+## Run the App
+
+From the project root:
+
+```powershell
+cd c:\Users\ADMIN\Downloads\lms-project\lms
+C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd spring-boot:run
+```
+
+If `mvn` is already available in your terminal, this also works:
+
+```powershell
 mvn spring-boot:run
 ```
 
-Or run the JAR directly:
+Open:
 
-```bash
-mvn clean package -DskipTests
-java -jar target/lms-1.0.0.jar
+```text
+http://localhost:8080/login
 ```
 
-### Step 4 — Open in browser
+## Default Login
 
-```
-http://localhost:8080
-```
+- Admin: `admin` / `admin123`
+- User: `user1` / `user123`
 
----
+These users are created automatically on startup by `DataInitializer`.
 
-## 🔑 Default Login Accounts
+## Build a Jar
 
-| Role  | Username | Password  |
-|-------|----------|-----------|
-| Admin | `admin`  | `admin123` |
-| User  | `user1`  | `user123`  |
-
-> Passwords are stored as BCrypt hashes. Created automatically on first startup by `DataInitializer`.
-
----
-
-## 🌐 URL Map
-
-| URL | Access | Description |
-|-----|--------|-------------|
-| `/login` | Public | Login page |
-| `/dashboard` | Authenticated | Dashboard |
-| `/books` | Authenticated | Book catalog (paginated, searchable) |
-| `/books/{id}` | Authenticated | Book detail |
-| `/authors` | Authenticated | Authors list |
-| `/issues` | Authenticated | Issue history |
-| `/issues/issue-form` | Authenticated | Borrow a book |
-| `/issues/{id}/return` | Authenticated | Return a book |
-| `/admin/books/new` | ADMIN | Add book |
-| `/admin/books/{id}/edit` | ADMIN | Edit book |
-| `/admin/books/{id}/delete` | ADMIN | Delete book |
-| `/admin/authors/new` | ADMIN | Add author |
-| `/admin/authors/{id}/edit` | ADMIN | Edit author |
-| `/admin/users` | ADMIN | User list |
-| `/admin/users/new` | ADMIN | Create user |
-| `/admin/issues/{id}/return` | ADMIN | Force-return book |
-
----
-
-## 🏗 Entity Relationships
-
-```
-Author (1) ──────── (*) Book
-User   (*) ──────── (*) Role          [user_roles join table]
-User   (1) ──────── (*) IssueRecord
-Book   (1) ──────── (*) IssueRecord
+```powershell
+C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd clean package
+java -jar target\lms-1.0.0.jar
 ```
 
----
+## Notes
 
-## ✨ Key Features
+- The project now uses Lombok `1.18.44` so it can run correctly on Java 25.
+- If port `8080` is already in use, stop the old process or run on another port:
 
-- **Role-based security** — `ROLE_ADMIN` and `ROLE_USER` with URL-level restrictions
-- **Book catalog** — paginated grid with keyword search across title + author
-- **Issue/Return system** — availability tracking, duplicate issue prevention
-- **Admin dashboard** — system stats (total books, users, active issues)
-- **User dashboard** — personal borrowing history
-- **Data seeding** — default roles and users created on startup
-- **Global exception handling** — user-friendly error pages
-- **Validation** — Bean Validation (`@NotBlank`, `@Size`, `@Pattern`, etc.) on all forms
-
----
-
-## 🛠 Development Notes
-
-### Changing the database password
-
-Update `application.properties` — do not commit credentials to source control. For production, use environment variables:
-
-```properties
-spring.datasource.password=${DB_PASSWORD}
+```powershell
+C:\Users\ADMIN\tools\apache-maven-3.9.14\bin\mvn.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"
 ```
 
-### Disabling auto-DDL (production)
+- Hibernate may print a warning about `MySQL8Dialect`; the app still runs.
 
-Change in `application.properties`:
+## Common Issues
 
-```properties
-spring.jpa.hibernate.ddl-auto=validate   # or: none
-```
-
-Use Flyway or Liquibase for managed migrations in production.
-
-### Running tests
-
-```bash
-mvn test
-```
-
----
-
-## 🐛 Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| `Communications link failure` | MySQL not running, or wrong host/port |
-| `Access denied for user` | Wrong MySQL username/password in `application.properties` |
-| `Unknown database 'library_db'` | Run the `CREATE DATABASE` SQL command first |
-| Port 8080 in use | Add `server.port=8081` to `application.properties` |
-| Thymeleaf template not found | Verify file is in `src/main/resources/templates/` |
+- `Access denied for user`: verify MySQL username, password, and grants.
+- `Unknown database 'library_db'`: create the database first.
+- `Port 8080 was already in use`: stop the existing process on 8080 or change the server port.
+- `mvn is not recognized`: use the full Maven path shown above or reopen the terminal after Maven installation.
